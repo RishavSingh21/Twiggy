@@ -48,6 +48,14 @@ export async function checkoutTests(t:TestContext,origin:string,api:string,execu
       assert.equal(await button(page,'Dictate message').count(),0);
       assert.equal(await button(page,'Spoken replies').count(),0);
       assert.equal(await page.locator('.suggest').count(),3);
+      await button(page,/View cart/).click();
+      await button(page,/Try .*Show me dosa/).click();
+      const draft=page.getByLabel('Message Genie');
+      assert.equal(await draft.inputValue(),'Show me dosa');
+      await draft.fill('My own draft');
+      await button(page,/View cart/).click();
+      await button(page,'Continue your message').click();
+      assert.equal(await draft.inputValue(),'My own draft');
     });
     await scenario('dictation only fills a draft, even on a pending preview',async(page,orders,seed)=>{
       await page.addInitScript(()=>{

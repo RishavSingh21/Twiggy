@@ -4,6 +4,7 @@ import {ArrowUp,ShoppingBag,Minus,Plus,X,Trash2,Flame,Timer,Utensils,Check,Recei
 import {post,Busy,type Profile} from './ui';
 import {useVoice,VoiceButtons} from './voice';
 import {suggestions} from '../lib/suggestions';
+import DishArt from './dish-art';
 import Bowl from './bowl';
 import type {Cart} from '../lib/mcp';
 import type {Reply} from '../lib/agent';
@@ -81,6 +82,11 @@ export default function Chat({profile}:{profile:Profile}){
     const timer=setInterval(refresh,60000);
     return ()=>clearInterval(timer);
   },[]);
+  function startDraft(){
+    dialog.current?.close();
+    if(!text)type('Show me dosa');
+    input.current?.focus();
+  }
   function submitDraft(){
     if(approval&&/^yes$/i.test(text.trim())){
       voice.stop();
@@ -155,10 +161,15 @@ export default function Chat({profile}:{profile:Profile}){
   const panel=<>
     <div className="row"><h2 className="inline"><ShoppingBag/>Your cart ({count})</h2>
       <button className="icon mobile" aria-label="Close cart" onClick={()=>dialog.current?.close()}><X/></button></div>
-    {!count?<div className="empty"><Utensils size={36}/><h3>Your bag is empty</h3><p>Try “Add a masala dosa” in chat. You can change portions here before you order.</p></div>:<>
+    {!count?<div className="empty"><DishArt name="dosa"/>
+        <h3>What sounds good?</h3>
+        <p>Ask Genie for a dish, then adjust portions here.</p>
+        <button type="button" className="soft" onClick={startDraft}>
+          {text?'Continue your message':'Try “Show me dosa”'}
+        </button></div>:<>
       <h3>{cart.items[0]?.restaurant_name}</h3>
       {cart.items.map(i=><div className="line" key={i.dish_id}>
-        <div className="row"><b className="dish"><span aria-hidden="true">{/pizza/i.test(i.name)?'🍕':/burger/i.test(i.name)?'🍔':/noodle|ramen/i.test(i.name)?'🍜':/cake|sweet/i.test(i.name)?'🍰':'🍲'}</span>{i.name}</b><b>{money(i.price*i.quantity)}</b></div>
+        <div className="row"><b className="dish"><DishArt name={i.name}/>{i.name}</b><b>{money(i.price*i.quantity)}</b></div>
         <div className="row"><small>{i.eta_minutes} min · Spice {i.spice_level}/5</small>
         <div className="stepper"><button aria-label={(i.quantity===1?'Remove ':'Decrease ')+i.name} disabled={!!busy} onClick={()=>quantity(i.dish_id,i.quantity-1)}>{i.quantity===1?<Trash2/>:<Minus/>}</button>
         {i.quantity}<button aria-label={'Increase '+i.name} disabled={!!busy||i.quantity===50} onClick={()=>quantity(i.dish_id,i.quantity+1)}><Plus/></button></div></div>
@@ -171,11 +182,11 @@ export default function Chat({profile}:{profile:Profile}){
   return <div className="workspace">
     <section className="conversation" aria-label="Genie chat">
       {!!orders.length&&<div className="orders">{orders.map(o=><Order key={o.id} id={o.id}/>)}</div>}
-      <div className="scroll">
-        <h1 className={messages.length?'mini':'eyebrow'}>✦ Genie</h1>
+      <div className={messages.length?"scroll":"scroll welcome"}>
+        {!!messages.length&&<h1 className="mini">✦ Genie</h1>}
         {!messages.length&&<div className="intro">
-          <Bowl/><h2>What’s cooking<span>?</span></h2>
-          <p>Ask in English or Hinglish. I’ll check your diet, budget and delivery time.</p>
+          <Bowl/><h1>What’s cooking?</h1>
+          <p>Tell Genie what you’re craving in English or Hinglish. I’ll check your budget, diet and delivery time.</p>
           <div className="suggestions">{hour!==undefined&&suggestions(hour).map(label=>{
             const Icon=/minute|min\b/.test(label)?Timer:/spicy|chatpata/i.test(label)?Flame:Utensils;
             return <button className="suggest" key={label} onClick={()=>send(label)}><Icon/>{label}</button>;
