@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowUp,ShoppingBag,Minus,Plus,X,Trash2,Flame,Timer,Utensils,Check,ReceiptText,Bike,MapPin} from 'lucide-react';
 import {post,Busy,type Profile} from './ui';
+import {useVoice,VoiceButtons} from './voice';
+import {suggestions} from '../lib/suggestions';
 import Bowl from './bowl';
 import type {Cart} from '../lib/mcp';
 import type {Reply} from '../lib/agent';
@@ -28,7 +30,8 @@ function Order({id}:{id:string}){
     catch(e){fail((e as Error).message);}finally{wait(false);}
   }
   return <section className="tracking" aria-label="Order status">
-    <div className="inline"><Bike/><b role="status">{status==='CANCELLED'?'Order cancelled':labels[index]||'Connecting to your order…'}</b> · #{id.slice(0,6)}</div>
+    <div className="inline"><Bike/><b role="status">{status==='CANCELLED'?'Order cancelled':labels[index]||'Connecting to your order…'}</b><small>#{id.slice(0,6)}</small></div>
+    {index>=0&&<small className="next-stage">{index===4?'Enjoy your meal!':'Next · '+labels[index+1]}</small>}
     {index>=0&&<progress max={5} value={index+1} aria-label="Delivery progress"/>}
     {lost&&!done&&<p role="alert">Live updates interrupted. <a href="/chat">Reconnect</a></p>}
     {index>=0&&index<2&&<button className="soft" disabled={busy} onClick={cancel}>{busy?'Cancelling…':'Cancel order'}</button>}
@@ -67,6 +70,25 @@ export default function Chat({profile}:{profile:Profile}){
   const [cart,update]=useState(profile.cart),[orders,track]=useState(profile.orders),[approval,approve]=useState<Preview>();
   const [messages,history]=useState<Entry[]>([]),[text,type]=useState(''),[busy,wait]=useState(''),[error,fail]=useState('');
   const dialog=useRef<HTMLDialogElement>(null),bottom=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null);
+  const voice=useVoice(words=>{
+    type(draft=>[draft,words].filter(Boolean).join(' ').slice(0,1500));
+    input.current?.focus();
+  });
+  const [hour,setHour]=useState<number>();
+  useEffect(()=>{
+    const refresh=()=>setHour(new Date().getHours());
+    refresh();
+    const timer=setInterval(refresh,60000);
+    return ()=>clearInterval(timer);
+  },[]);
+  function submitDraft(){
+    if(approval&&/^yes$/i.test(text.trim())){
+      voice.stop();
+      fail('Use the Approve button on your order preview to continue.');
+      return;
+    }
+    void send(text);
+  }
   const count=cart.items.reduce((n,i)=>n+i.quantity,0);
   useEffect(()=>{
     if(!messages.length)return;
@@ -93,6 +115,7 @@ export default function Chat({profile}:{profile:Profile}){
   }
   async function send(value:string,preview=false){
     if(busy||!value.trim())return;
+    voice.stop();
     dialog.current?.close();
     wait('chat');fail('');type('');approve(undefined);
     const entry:Entry={id:crypto.randomUUID(),user:value,text:'',trace:[]};
@@ -122,25 +145,26 @@ export default function Chat({profile}:{profile:Profile}){
       }
       if(!reply)throw new Error('Reply interrupted. Refresh to check your cart.');
       entry.text=reply.message;paint();
+      voice.speak(reply.message);
       update(reply.cart);approve(reply.approval);
       if(reply.orderId)track(list=>[{id:reply!.orderId!},...list]);
     }catch(e){fail((e as Error).message);}
     finally{wait('');}
   }
-  const warning=error&&<div role="alert">{error} <a href="/chat">Refresh</a></div>;
+  const warning=error&&<div role="alert">{error==='Failed to fetch'?'We lost the connection. Refresh to check your cart before trying again.':error} <a href="/chat">Refresh</a></div>;
   const panel=<>
     <div className="row"><h2 className="inline"><ShoppingBag/>Your cart ({count})</h2>
       <button className="icon mobile" aria-label="Close cart" onClick={()=>dialog.current?.close()}><X/></button></div>
-    {!count?<div className="empty"><Utensils size={36}/><h3>Nothing in the bag yet</h3><p>Ask Genie to add a dish. You can adjust portions here.</p></div>:<>
+    {!count?<div className="empty"><Utensils size={36}/><h3>Your bag is empty</h3><p>Try “Add a masala dosa” in chat. You can change portions here before you order.</p></div>:<>
       <h3>{cart.items[0]?.restaurant_name}</h3>
       {cart.items.map(i=><div className="line" key={i.dish_id}>
-        <div className="row"><b>{i.name}</b><b>{money(i.price*i.quantity)}</b></div>
+        <div className="row"><b className="dish"><span aria-hidden="true">{/pizza/i.test(i.name)?'🍕':/burger/i.test(i.name)?'🍔':/noodle|ramen/i.test(i.name)?'🍜':/cake|sweet/i.test(i.name)?'🍰':'🍲'}</span>{i.name}</b><b>{money(i.price*i.quantity)}</b></div>
         <div className="row"><small>{i.eta_minutes} min · Spice {i.spice_level}/5</small>
         <div className="stepper"><button aria-label={(i.quantity===1?'Remove ':'Decrease ')+i.name} disabled={!!busy} onClick={()=>quantity(i.dish_id,i.quantity-1)}>{i.quantity===1?<Trash2/>:<Minus/>}</button>
         {i.quantity}<button aria-label={'Increase '+i.name} disabled={!!busy||i.quantity===50} onClick={()=>quantity(i.dish_id,i.quantity+1)}><Plus/></button></div></div>
       </div>)}
       <div className="row total" role="status" aria-atomic="true"><b>Total</b><strong>{money(cart.total)}</strong></div>
-      {profile.budget!=null&&<p className="remaining">{money(profile.budget-cart.total)} left in your budget</p>}
+      {profile.budget!=null&&<p className="remaining">{cart.total>profile.budget?money(cart.total-profile.budget)+' over your budget':money(profile.budget-cart.total)+' left in your budget'}</p>}
       <button className="wide" disabled={!!busy} onClick={()=>send('Review my cart',true)}>{busy==='cart'?<Busy label="Updating…"/>:'Review order'}</button>
     </>}
   </>;
@@ -151,9 +175,11 @@ export default function Chat({profile}:{profile:Profile}){
         <h1 className={messages.length?'mini':'eyebrow'}>✦ Genie</h1>
         {!messages.length&&<div className="intro">
           <Bowl/><h2>What’s cooking<span>?</span></h2>
-          <p>Tell me what you’re craving. I’ll check your diet, budget and delivery time.</p>
-          <div className="suggestions">{[['Spicy lunch under ₹350',Flame],['Dinner in 30 minutes',Timer],['Find me a South Indian breakfast',Utensils]].map(([label,Icon])=>
-            <button className="suggest" key={String(label)} onClick={()=>send(String(label))}><Icon/>{String(label)}</button>)}</div>
+          <p>Ask in English or Hinglish. I’ll check your diet, budget and delivery time.</p>
+          <div className="suggestions">{hour!==undefined&&suggestions(hour).map(label=>{
+            const Icon=/minute|min\b/.test(label)?Timer:/spicy|chatpata/i.test(label)?Flame:Utensils;
+            return <button className="suggest" key={label} onClick={()=>send(label)}><Icon/>{label}</button>;
+          })}</div>
         </div>}
         <div role="log" aria-label="Messages" aria-busy={busy==='chat'}>
           {messages.map(m=><div key={m.id} className="exchange"><p className="mine">{m.user}</p><Trace steps={m.trace}/>
@@ -164,8 +190,10 @@ export default function Chat({profile}:{profile:Profile}){
         <div ref={bottom}/>
       </div>
       {warning}
-      <form className="composer" onSubmit={e=>{e.preventDefault();void send(text);}}>
-        <input ref={input} aria-label="Message Genie" placeholder="Message Genie…" value={text} onChange={e=>type(e.target.value)} maxLength={1500}/>
+      {(voice.listening||voice.notice)&&<div role="status" className="voice-note">{voice.listening?'Listening… Review your message before sending.':voice.notice}</div>}
+      <form className="composer" onSubmit={e=>{e.preventDefault();submitDraft();}}>
+        <input ref={input} aria-label="Message Genie" placeholder="Ask Genie…" value={text} onChange={e=>type(e.target.value)} maxLength={1500}/>
+        <VoiceButtons voice={voice} busy={!!busy}/>
         <button aria-label="Send message" disabled={!!busy||!text.trim()}><ArrowUp/></button>
       </form>
       <button className="mobile bag" onClick={()=>dialog.current?.showModal()}><ShoppingBag/>View cart ({count})<b>{money(cart.total)}</b></button>

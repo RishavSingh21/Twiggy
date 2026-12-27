@@ -37,6 +37,46 @@ export async function checkoutTests(t:TestContext,origin:string,api:string,execu
       assert.equal(await orders(),0);
       assert(!await page.evaluate(()=>document.cookie.includes('twiggy=')));
     });
+    await scenario('unsupported speech controls are hidden',async page=>{
+      await page.addInitScript(()=>{
+        for(const key of ['SpeechRecognition','webkitSpeechRecognition','speechSynthesis']){
+          Object.defineProperty(window,key,{value:undefined});
+        }
+      });
+      await page.reload();
+      await button(page,/View cart/).waitFor();
+      assert.equal(await button(page,'Dictate message').count(),0);
+      assert.equal(await button(page,'Spoken replies').count(),0);
+      assert.equal(await page.locator('.suggest').count(),3);
+    });
+    await scenario('dictation only fills a draft, even on a pending preview',async(page,orders,seed)=>{
+      await page.addInitScript(()=>{
+        Object.assign(window,{
+          SpeechRecognition:class {
+            onresult!:(event:unknown)=>void;
+            onend!:()=>void;
+            start(){this.onresult({results:[[{transcript:'yes'}]]});this.onend();}
+            abort(){}
+          }
+        });
+        window.speechSynthesis.speak=utterance=>{document.body.dataset.spoken=utterance.text;};
+      });
+      await seed('D0001',1);
+      await button(page,'Close cart').click();
+      await button(page,'Spoken replies').click();
+      await button(page,/View cart/).click();
+      await button(page,'Review order').click();
+      await button(page,'Approve').waitFor();
+      assert.match(await page.locator('body').getAttribute('data-spoken')||'',/Review your order/);
+      await button(page,'Dictate message').click();
+      assert.equal(await page.getByLabel('Message Genie').inputValue(),'yes');
+      await button(page,'Send message').click();
+      await page.getByRole('alert').filter({hasText:/Use the Approve button/}).waitFor();
+      assert.equal(await orders(),0);
+      await button(page,'Approve').click();
+      await button(page,'Cancel order').waitFor();
+      assert.equal(await orders(),1);
+    });
     await scenario('approve a preview and see the order in tracking',async(page,orders,seed)=>{
       await seed('D0001',1);
       await button(page,'Review order').click();

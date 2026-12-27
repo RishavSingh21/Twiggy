@@ -64,8 +64,20 @@ h1.eyebrow{display:flex;justify-content:center}
 .suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .suggest{background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;border-radius:30px;padding:9px 14px}
 .suggest svg{color:var(--red)}
+.suggest:hover:not(:disabled){background:var(--tint);color:var(--red)}
+.suggest{box-shadow:0 3px 0 var(--line)}
+.mine,.reply{overflow-wrap:anywhere}
 .composer{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:7px;border-radius:24px}
 .composer input:not([type=checkbox]){border:0;background:none}
+.composer button[aria-pressed=true]{background:var(--green);color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.voice-note{font-size:14px;color:var(--ink);padding:6px 12px;background:var(--green);border-radius:14px}
+@media(max-width:440px){
+  .composer{gap:4px;padding:5px}
+  .composer button{width:44px;min-height:44px}
+  .composer input:not([type=checkbox]){padding-inline:6px;font-size:16px}
+  .conversation .suggest{padding:8px 12px;font-size:13px;min-height:44px}
+  .conversation .intro .bowl{max-width:32vw}
+}
 .composer input:focus{outline:none}
 .composer:focus-within{outline:3px solid var(--focus)}
 .composer button{border-radius:50%;width:46px;padding:0;flex-shrink:0}
@@ -77,13 +89,19 @@ dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-heig
 dialog::backdrop{background:#190a10aa}
 body:has(dialog[open]){overflow:hidden}
 .empty{text-align:center;padding:45px 6px}
-.empty svg{color:var(--red);margin:14px}
+.empty svg{color:var(--red);margin:12px;background:var(--tint);width:72px;height:72px;padding:18px;border-radius:50%}
 .empty p{font-size:15px;margin:10px auto;max-width:245px}
 .row{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
 .row h2{font-size:23px}
 .row b:last-child{white-space:nowrap}
 .row+h3{margin:22px 0 12px}
-.line{border-top:1px dashed var(--line);padding:8px 0}
+.line{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:4px 12px;margin:12px 0}
+.dish{display:flex;align-items:center;gap:10px;min-width:0}
+.dish span{background:var(--poster);border-radius:12px;padding:6px;font-size:24px;line-height:1.25}
+.line .row:last-child{flex-wrap:wrap}
+.line small{font-size:13px}
+.line .stepper{margin-left:auto}
+.total,.line,.bag{font-variant-numeric:tabular-nums}
 .stepper{border-radius:30px;background:var(--tint);font-weight:700}
 .stepper svg{width:17px}
 .total{border-top:2px dashed var(--line);padding:16px 0 6px;font-size:19px}
@@ -112,7 +130,12 @@ input::placeholder{color:var(--muted);opacity:1}
   .review{padding:12px;max-width:100%}
   .pair{grid-template-columns:1fr}
 }
-.tracking{background:var(--green);margin-bottom:14px}
+.tracking{background:var(--green);margin-bottom:12px;padding:14px 18px;border-radius:20px}
+.tracking .inline{display:flex;justify-content:start;flex-wrap:wrap}
+.tracking small{color:var(--ink)}
+.tracking .inline small{margin-left:auto}
+.next-stage{display:block;margin-top:4px}
+.tracking .soft{background:var(--card);min-height:44px}
 .orders{max-height:29dvh;overflow:auto;flex-shrink:0}
 .orders .tracking:last-child{margin-bottom:0}
 progress{width:100%;display:block;accent-color:var(--red);margin:8px 0;height:10px}

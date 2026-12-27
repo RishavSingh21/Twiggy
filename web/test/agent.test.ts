@@ -1,3 +1,4 @@
+import {suggestions} from '../lib/suggestions.ts';
 import {test,before,after,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import type {Server} from 'node:http';
@@ -139,4 +140,20 @@ test('informational text streams in order without a cart mutation',async t=>{
   assert.deepEqual(chunks,['Your cart ','is empty.']);
   assert.equal(reply.message,chunks.join(''));
   assert.deepEqual(trace,['view_cart']);
+});
+
+test('Genie clarifies in Hinglish and switches back to English',async t=>{
+  const {send}=await setup(t);
+  const ask=()=>mock(['clarify',{topic:'budget'}]);
+  assert.equal((await send('Kuch sasta dikhao',ask())).message,'Budget kitna hai?');
+  assert.equal((await send('Something affordable',ask())).message,'What is your spending limit?');
+});
+
+test('suggestions change at local meal boundaries',()=>{
+  for(const [hour,meal] of [[5,'breakfast'],[11,'lunch'],[16,'snacks'],[19,'Dinner'],[23,'Late-night']] as const){
+    assert(suggestions(hour)[0].includes(meal));
+    assert.equal(suggestions(hour-1).length,3);
+    assert.notDeepEqual(suggestions(hour),suggestions(hour-1));
+  }
+  assert.deepEqual(suggestions(0),suggestions(23));
 });
