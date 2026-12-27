@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "provider": "gemini-3.5-flash",
+    "runAt": "2026-12-26T17:00:44.609Z",
+    "cases": 1,
+    "uniqueRequests": 1,
+    "passed": 1,
+    "successPercent": 100,
+    "failedIds": [],
+    "violations": 0,
+    "orders": 0,
+    "totalToolCalls": 1,
+    "meanToolCalls": 1,
+    "meanLatencyMs": 16984,
+    "inputTokens": 707,
+    "outputTokens": 251,
+    "ratesPerMillion": [
+      null,
+      null
+    ],
+    "costUSD": null
+  },
+  "cases": [
+    {
+      "id": 4,
+      "text": "something nice",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "message": "What type of food or cuisine are you looking for, and do you have any dietary preferences or budget limits?",
+      "total": 0,
+      "orderPlaced": false,
+      "requests": [
+        {
+          "status": 200,
+          "retryAfter": null
+        }
+      ],
+      "edits": [],
+      "trace": [
+        "view_cart"
+      ],
+      "toolCalls": 1,
+      "latencyMs": 16984,
+      "inputTokens": 707,
+      "outputTokens": 251,
+      "costUSD": null
+    }
+  ]
+}

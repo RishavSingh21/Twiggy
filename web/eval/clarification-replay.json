@@ -1,0 +1,6 @@
+{
+  "source": "probe.json",
+  "method": "Replay of captured model output through production singleQuestion, no new Gemini request",
+  "before": "What type of food or cuisine are you looking for, and do you have any dietary preferences or budget limits?",
+  "after": "What type of food or cuisine are you looking for?"
+}

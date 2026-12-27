@@ -1,0 +1,970 @@
+{
+  "tools": [
+    {
+      "name": "search_restaurants",
+      "description": "Find open restaurants in your city with compatible dishes. Rating is for restaurants. Prices in INR, ETA in minutes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cuisine": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "veg": {
+            "type": "boolean"
+          },
+          "max_price": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "min_rating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "max_eta": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "min_spice": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "min_price": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "min_price",
+                "eta_minutes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "restaurants"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_menu",
+      "description": "List compatible dishes at a restaurant. Rating is for dishes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurant_id": {
+            "type": "string",
+            "pattern": "^R\\d{3}$"
+          },
+          "cuisine": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "veg": {
+            "type": "boolean"
+          },
+          "max_price": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "min_rating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "max_eta": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "min_spice": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "restaurant_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "dishes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "dishes"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "add_to_cart",
+      "description": "Add quantity of a dish. Use mode set to replace quantity, zero to remove.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dish_id": {
+            "type": "string",
+            "pattern": "^D\\d{4}$"
+          },
+          "quantity": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "mode": {
+            "default": "add",
+            "type": "string",
+            "enum": [
+              "add",
+              "set"
+            ]
+          },
+          "replace_dish_id": {
+            "description": "Atomically remove this cart line when adding a replacement",
+            "type": "string",
+            "pattern": "^D\\d{4}$"
+          }
+        },
+        "required": [
+          "dish_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "version"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "view_cart",
+      "description": "Show current cart in INR.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "version"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "preview_order",
+      "description": "Show this preview to the user and wait for explicit approval. Above INR 2000 ask again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          },
+          "confirmation_id": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "requires_second_confirmation": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "version",
+          "confirmation_id",
+          "expires_at",
+          "requires_second_confirmation"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "place_order",
+      "description": "Call after preview approval. Above INR 2000 the first call records approval and requests another. Ask again before retrying with second_confirmation=true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "confirmation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "second_confirmation": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmation_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "order_id",
+          "status",
+          "items",
+          "total"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "track_order",
+      "description": "Track your order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "order_id",
+          "status",
+          "items",
+          "total"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel before preparation starts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "restaurant_id": {
+                  "type": "string"
+                },
+                "restaurant_name": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string"
+                },
+                "restaurant_rating": {
+                  "type": "number"
+                },
+                "is_open": {
+                  "type": "boolean"
+                },
+                "dish_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "veg_type": {
+                  "type": "string"
+                },
+                "jain_friendly": {
+                  "type": "boolean"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "price": {
+                  "type": "number"
+                },
+                "prep_minutes": {
+                  "type": "number"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "spice_level": {
+                  "type": "number"
+                },
+                "eta_minutes": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "restaurant_id",
+                "restaurant_name",
+                "cuisine",
+                "restaurant_rating",
+                "is_open",
+                "dish_id",
+                "name",
+                "veg_type",
+                "jain_friendly",
+                "allergens",
+                "price",
+                "prep_minutes",
+                "rating",
+                "spice_level",
+                "eta_minutes",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "order_id",
+          "status",
+          "items",
+          "total"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

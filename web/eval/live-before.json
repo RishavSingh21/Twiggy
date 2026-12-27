@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "message": "Review your order. Click Approve or reply “yes” to continue.",
+      "total": 272,
+      "orderPlaced": true,
+      "requests": [
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "status": 503,
+          "retryAfter": null,
+          "error": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+        },
+        {
+          "status": 200,
+          "retryAfter": null
+        }
+      ],
+      "edits": [
+        [
+          {
+            "dish_id": "D2114",
+            "quantity": 1
+          }
+        ]
+      ],
+      "trace": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "view_cart",
+        "place_order"
+      ],
+      "toolCalls": 10,
+      "latencyMs": 289694,
+      "inputTokens": 2946,
+      "outputTokens": 2933,
+      "costUSD": null
+    }
+  ]
+}

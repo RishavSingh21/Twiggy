@@ -1,0 +1,390 @@
+{
+  "summary": {
+    "n": 40,
+    "old": 34,
+    "new": 40,
+    "unavailable": [
+      3,
+      5,
+      6,
+      10,
+      12,
+      15,
+      17,
+      19,
+      20,
+      24,
+      26,
+      29,
+      31,
+      33,
+      34,
+      38,
+      40
+    ],
+    "failed": [],
+    "http429": 0
+  },
+  "scored": [
+    {
+      "id": 1,
+      "old": true,
+      "new": true,
+      "count": 4,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 2,
+      "old": true,
+      "new": true,
+      "count": 114,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 3,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 4,
+      "old": true,
+      "new": true,
+      "count": 319,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 5,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 6,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 7,
+      "old": true,
+      "new": true,
+      "count": 169,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 8,
+      "old": true,
+      "new": true,
+      "count": 23,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 9,
+      "old": true,
+      "new": true,
+      "count": 82,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 10,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 11,
+      "old": true,
+      "new": true,
+      "count": 365,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 12,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 13,
+      "old": true,
+      "new": true,
+      "count": 36,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 14,
+      "old": true,
+      "new": true,
+      "count": 166,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 15,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 16,
+      "old": true,
+      "new": true,
+      "count": 127,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 17,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 18,
+      "old": true,
+      "new": true,
+      "count": 282,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 19,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 20,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 21,
+      "old": true,
+      "new": true,
+      "count": 160,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 22,
+      "old": true,
+      "new": true,
+      "count": 20,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 23,
+      "old": true,
+      "new": true,
+      "count": 105,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 24,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 25,
+      "old": true,
+      "new": true,
+      "count": 358,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 26,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 27,
+      "old": true,
+      "new": true,
+      "count": 22,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 28,
+      "old": true,
+      "new": true,
+      "count": 138,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 29,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 30,
+      "old": true,
+      "new": true,
+      "count": 111,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 31,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 32,
+      "old": true,
+      "new": true,
+      "count": 276,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 33,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 34,
+      "old": false,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 35,
+      "old": true,
+      "new": true,
+      "count": 202,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 36,
+      "old": true,
+      "new": true,
+      "count": 26,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 37,
+      "old": true,
+      "new": true,
+      "count": 133,
+      "stated": false,
+      "noOrder": false,
+      "unavailable": false
+    },
+    {
+      "id": 38,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    },
+    {
+      "id": 39,
+      "old": true,
+      "new": true,
+      "count": 319,
+      "stated": false,
+      "noOrder": true,
+      "unavailable": false
+    },
+    {
+      "id": 40,
+      "old": true,
+      "new": true,
+      "count": 0,
+      "stated": true,
+      "noOrder": true,
+      "unavailable": true
+    }
+  ]
+}
